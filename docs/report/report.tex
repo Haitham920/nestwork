@@ -1,18 +1,20 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.2cm]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,microtype,booktabs,tabularx,graphicx,xcolor,enumitem,hyperref,array}
+\usepackage{amsmath,amssymb}
+\usepackage{lmodern,microtype,booktabs,tabularx,graphicx,xcolor,enumitem,array}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
 \usepackage{listings}
 \definecolor{moss}{HTML}{1F5A3F}\definecolor{amber}{HTML}{E8891B}
-\hypersetup{colorlinks=true,linkcolor=moss,urlcolor=moss}
 \lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,rulecolor=\color{moss!40}}
 \setlist{nosep}
 \setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
 \usepackage{titlesec}
 \titleformat{\section}{\Large\bfseries\color{moss}}{\thesection}{.6em}{}
 \titlespacing*{\section}{0pt}{10pt}{4pt}
+\usepackage{hyperref}  % loaded last
+\hypersetup{colorlinks=true,linkcolor=moss,urlcolor=moss}
 
 \begin{document}
 %---------------------------------------------------------------- cover
@@ -168,7 +170,7 @@ Freemium, in the API-economy tradition of Chapter~1. \textbf{Free:} up to 200 me
 
 %---------------------------------------------------------------- 10
 \section{Conclusion and future releases}
-Starting from a two-table classroom API, Release~0 delivers a complete, tested, deployed product that applies the course end to end: REST constraints, HATEOAS, XML/JSON, API mashup, OAuth~2.0/OIDC, JWT, two-factor authentication, API keys and HMAC. Honest limits: refresh tokens are the only server-side state, the free hosting sleeps when idle, and geocoding depends on a public service.
+Starting from a two-table classroom API, Release~0 delivers a complete, tested, deployed product that applies the course end to end: REST constraints, HATEOAS, XML/JSON, API mashup, OAuth~2.0/OIDC, JWT, two-factor authentication, API keys and HMAC. Honest limits: refresh tokens are the only server-side state, the first request after an idle period pays a serverless cold start (about a second), rate limits are counted per function instance, and geocoding depends on a public service.
 
 \begin{tabularx}{\textwidth}{@{}>{\bfseries}l X@{}}
 \toprule
