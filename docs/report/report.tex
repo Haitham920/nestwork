@@ -27,9 +27,9 @@
 \vspace{.6cm}{\large \textbf{Author:} [Your name]\par}
 {\large \textbf{Date:} January 2027\par}
 \vspace{1.5cm}
-{\normalsize API: \url{https://<render-service>.onrender.com}\par
-Web app: \url{https://<vercel-app>.vercel.app}\par
-Code: \url{https://github.com/<user>/nestwork}\par}
+{\normalsize API: \url{https://nestwork-api.vercel.app}\par
+Web app: \url{https://nestwork-xi.vercel.app}\par
+Code: \url{https://github.com/Haitham920/nestwork}\par}
 \vfill
 \end{titlepage}
 
@@ -116,8 +116,8 @@ The classroom model was \texttt{Student 1--N Report}. Release~0 generalises it i
 \begin{itemize}
 \item \textbf{Flask + flask-smorest.} It is the stack of the semester, so the project is a direct evolution of the classroom code (first Git commit, tag \texttt{classroom-baseline}). It generates OpenAPI/Swagger documentation automatically and Marshmallow validates every input. REST is an architectural style, not a library: FastAPI would have been equally REST.
 \item \textbf{PostgreSQL (Neon) rather than MongoDB.} The data is strongly relational (users $\leftrightarrow$ communities $\leftrightarrow$ mentorships) and needs integrity constraints (unique membership, unique vouch). Schema changes are managed with Alembic migrations, replacing \texttt{db.create\_all()}.
-\item \textbf{React + Vite + Tailwind + Leaflet} for the web app; \textbf{Docker} for the API; \textbf{Render} (API), \textbf{Neon} (database) and \textbf{Vercel} (frontend) for free hosting without a credit card. Render's own free database expires, so Neon is used instead.
-\item \textbf{Quality.} 29 automated pytest tests run in GitHub Actions on every push.
+\item \textbf{React + Vite + Tailwind + Leaflet} for the web app; \textbf{Docker} for local runs and container hosts; \textbf{Vercel} (API as a Python serverless function, and the frontend) and \textbf{Neon} (database) for free hosting without a credit card.
+\item \textbf{Quality.} 30 automated pytest tests run in GitHub Actions on every push.
 \end{itemize}
 External services (API mashup, Chapter~1): Google OpenID Connect for sign-in, OpenStreetMap Nominatim to geocode cities (called once, when a profile's city changes, respecting its one request per second policy), OpenStreetMap tiles with Leaflet for the map, and the open iCalendar format for event export.
 
@@ -156,11 +156,11 @@ GET /api/v1/communities/insat-robotics   ->  200
 
 \textbf{Factor~2 (something you \emph{have}): TOTP, RFC~6238.} The server creates a random secret, shown as a QR code; the app and the server then compute the same code $=\mathrm{HMAC\text{-}SHA1}(\text{secret},\lfloor t/30\rfloor)$ truncated to six digits, with $\pm1$ step tolerated for clock drift. No network is needed on the phone. The secret is encrypted at rest (Fernet); eight single-use backup codes are stored hashed to handle a lost phone; \texttt{/auth/2fa/verify} is rate limited against brute force; the temporary token issued between the two factors is refused by every other endpoint.
 
-\textbf{Developer platform.} API keys are random, shown once, stored as SHA-256 hashes, scoped to one community and rate limited (100 requests per hour, then 429). Webhooks carry \texttt{X-Nestwork-Signature: sha256=HMAC(secret, timestamp.body)}: the receiver recomputes it, which proves origin and integrity (the HMAC of Chapter~3). Other measures: Marshmallow validation everywhere, CORS limited to the frontend, HTTPS on Render and Vercel, secrets in environment variables, city-level locations only.
+\textbf{Developer platform.} API keys are random, shown once, stored as SHA-256 hashes, scoped to one community and rate limited (100 requests per hour, then 429). Webhooks carry \texttt{X-Nestwork-Signature: sha256=HMAC(secret, timestamp.body)}: the receiver recomputes it, which proves origin and integrity (the HMAC of Chapter~3). Other measures: Marshmallow validation everywhere, CORS limited to the frontend, HTTPS on Vercel, secrets in environment variables, city-level locations only.
 
 %---------------------------------------------------------------- 8
 \section{Deployment}
-The API runs from its Dockerfile on Render (migrations applied at start, gunicorn as server), the database on Neon (PostgreSQL), the React app on Vercel. Google's redirect URI points to the Render URL. The free tiers cost nothing and need no card; the cold start of Render (about one minute) is handled by warming the service before use. A \texttt{docker-compose.yml} starts API and PostgreSQL locally. The deployment guide is \texttt{docs/DEPLOYMENT.md}.
+The API runs on Vercel as a Python serverless function (Flask is detected from \texttt{app.py}), the database on Neon (serverless PostgreSQL, pooled connection), the React app on Vercel as static files. Secrets live only in Vercel environment variables; the Alembic migration was applied to Neon as SQL. Google's redirect URI points to the API URL. The free tiers cost nothing and need no card. The same code also ships as a Docker image (gunicorn, migrations at start) with a Render blueprint, so it can move to any container host. A \texttt{docker-compose.yml} starts API and PostgreSQL locally. The deployment guide is \texttt{docs/DEPLOYMENT.md}.
 
 %---------------------------------------------------------------- 9
 \section{Business model}

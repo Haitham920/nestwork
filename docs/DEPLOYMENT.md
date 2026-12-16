@@ -1,30 +1,50 @@
 # Deployment guide (free, no credit card)
 
-Order matters: database → API → Google OAuth → frontend. Total: about 40 minutes.
+Live setup (December 2026):
+
+| Part | Host | URL |
+|---|---|---|
+| Web app (React) | Vercel project `nestwork` | https://nestwork-xi.vercel.app |
+| API (Flask) | Vercel project `nestwork-api` (Python serverless function) | https://nestwork-api.vercel.app (Swagger: `/swagger-ui`) |
+| Database | Neon project `red-star-36947414`, branch `production`, db `neondb` | (connection string only in Vercel env vars) |
+
+Both Vercel projects are deployed from this repository with the Vercel CLI (`vercel deploy --prod` inside `backend/` and `frontend/`).
+The Docker image and [`render.yaml`](../render.yaml) remain as a second option for container hosts (Render, Cloud Run) and for `docker compose` locally.
 
 ## 1. Neon (PostgreSQL)
-1. neon.tech → sign up with GitHub → create project `nestwork` (region closest to Render).
-2. Copy the **connection string** (`postgresql://user:pass@ep-xxx.neon.tech/neondb?sslmode=require`).
+1. Schema: the Alembic migration `1de595eb0b18` was rendered to SQL (`flask db upgrade --sql`) and applied to Neon; `alembic_version` is stamped.
+   Later migrations: `DATABASE_URL=<neon string> flask --app app db upgrade` from `backend/`.
+2. Demo data: the output of `seed.py` was loaded into Neon (5 fictional communities, 41 fictional users). Re-running `flask --app app seed` against Neon is safe (idempotent).
+3. Use the **pooled** connection string (host contains `-pooler`) for the serverless API.
 
-## 2. Render (API)
-1. Push the repo to GitHub (public repo `nestwork`).
-2. render.com → **New + → Blueprint** → select the repo (uses [`render.yaml`](../render.yaml)), or **New → Web Service → Docker**, root `backend`.
-3. Environment variables: `DATABASE_URL` (Neon string), `SECRET_KEY` and `JWT_SECRET_KEY` (random), `FRONTEND_URL` and `CORS_ORIGINS` (your Vercel URL, set after step 4), `GOOGLE_CLIENT_ID/SECRET` (step 3).
-4. The container runs `flask db upgrade` on every start, then gunicorn. Check `https://<service>.onrender.com/health` and `/swagger-ui`.
-5. Seed the demo data once: Render dashboard → service → **Shell** → `flask --app app seed`. (Free plans may lack Shell: run it from your PC instead: `DATABASE_URL=<neon string> flask --app app seed`.)
+## 2. API on Vercel (`backend/`)
+Vercel detects Flask (`app.py` exports `app`) and runs it on Python 3.12. `.vercelignore` keeps the venv, tests and local DB out of the bundle.
+
+Environment variables (Production):
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Neon pooled connection string |
+| `SECRET_KEY`, `JWT_SECRET_KEY` | random, generated with `secrets.token_urlsafe(48)` (marked *sensitive*) |
+| `FRONTEND_URL`, `CORS_ORIGINS` | `https://nestwork-xi.vercel.app` |
+| `ENABLE_DEV_LOGIN` / `DEV_LOGIN_DOMAIN` | `1` / `nestwork.test`: one-click demo login, **only** for the fictional `@nestwork.test` accounts |
+| `WEBHOOKS_ASYNC` | `0` (serverless functions must not leave background threads) |
+| `FLASK_ENV` | `production` (refuses to start with the default secret) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | from step 3 |
+
+Add or change one: `cd backend; vercel env add NAME production`, then `vercel deploy --prod`.
+
+Serverless notes: flask-limiter uses in-memory storage, so limits are per function instance (good enough for the demo; set `RATELIMIT_STORAGE_URI` to a Redis URL for strict limits). Migrations are not run at start-up (run them from a PC as in step 1).
 
 ## 3. Google OAuth client
-1. console.cloud.google.com → new project → *OAuth consent screen* (External, add yourself as a test user) → *Credentials → Create OAuth client ID → Web application*.
-2. **Authorized redirect URIs**: `https://<service>.onrender.com/api/v1/auth/google/callback` (+ `http://localhost:5001/api/v1/auth/google/callback` for local tests).
-3. Paste client id/secret into Render's environment variables. Redeploy.
+1. console.cloud.google.com → new project → *Google Auth Platform / OAuth consent screen* (External, add yourself as a test user) → *Clients → Create client → Web application*.
+2. **Authorized redirect URIs**: `https://nestwork-api.vercel.app/api/v1/auth/google/callback` (+ `http://localhost:5001/api/v1/auth/google/callback` for local tests).
+3. `cd backend; vercel env add GOOGLE_CLIENT_ID production`, same for `GOOGLE_CLIENT_SECRET`, then `vercel deploy --prod`.
 
-## 4. Vercel (frontend)
-1. vercel.com → import the repo → **Root directory `frontend`**, framework Vite.
-2. Environment variable `VITE_API_URL=https://<service>.onrender.com`. (`VITE_DEMO_LOGIN=1` only if you want the demo box on the live site.)
-3. Deploy, then put the Vercel URL into Render's `FRONTEND_URL` and `CORS_ORIGINS`.
+## 4. Web app on Vercel (`frontend/`)
+Environment variables: `VITE_API_URL=https://nestwork-api.vercel.app`, `VITE_DEMO_LOGIN=1` (shows the demo login box). They are baked in at build time: redeploy after a change (`cd frontend; vercel deploy --prod`). `vercel.json` rewrites every path to `index.html` (SPA routing).
 
 ## 5. Demo day checklist
-- Open the API URL **2 minutes before** presenting (Render's free tier sleeps after 15 min idle and takes about a minute to wake up). Optional: a free pinger (UptimeRobot) hitting `/health` every 10 minutes.
-- Neon wakes in under a second after idling.
-- To demo without Google (e.g. bad Wi-Fi): set `ENABLE_DEV_LOGIN=1` on Render and `VITE_DEMO_LOGIN=1` on Vercel (redeploy), sign in as `demo@nestwork.test`. Switch both back to 0 afterwards.
+- Open https://nestwork-xi.vercel.app once a minute before presenting (the first request wakes the function and Neon; a few seconds at most).
+- No Google needed for the demo: "Demo login" as `demo@nestwork.test` (owner) or `demo2@nestwork.test` (admin).
 - Phone with the authenticator app, charged, for the 2FA demo.

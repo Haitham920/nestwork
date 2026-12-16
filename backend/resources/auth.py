@@ -76,6 +76,9 @@ class DevLogin(MethodView):
         if not current_app.config["ENABLE_DEV_LOGIN"]:
             abort(404, message="Not found.")
         email = data["email"].lower()
+        domain = current_app.config.get("DEV_LOGIN_DOMAIN")
+        if domain and not (email.endswith("@" + domain) or email.endswith("." + domain)):
+            abort(403, message=f"Demo login only accepts @{domain} demo accounts. Use Google sign-in.")
         user = User.query.filter_by(email=email).first()
         if not user:
             user = User(email=email, full_name=data["full_name"] or email.split("@")[0].replace(".", " ").title())

@@ -1,7 +1,7 @@
 # Architecture
 
 ```
- Frontend (Vercel)            HTTPS/JSON            Nestwork API (Render, Docker)            PostgreSQL (Neon)
+ Frontend (Vercel)            HTTPS/JSON            Nestwork API (Vercel, Python)            PostgreSQL (Neon)
  React + Vite + Tailwind  ───────────────────▶   Flask + flask-smorest + SQLAlchemy  ───────▶  users, communities, ...
  + Leaflet                ◀───────────────────   Authlib · flask-jwt-extended · pyotp          
         ▲                                         flask-limiter · dicttoxml                ───▶ Google OIDC · Nominatim

@@ -7,11 +7,11 @@ Release 0 of a web-services course project. Alumni platforms such as Hivebrite, 
 
 | | |
 |---|---|
-| **API (live)** | `https://<your-render-service>.onrender.com` → Swagger at `/swagger-ui` |
-| **Web app (live)** | `https://<your-vercel-app>.vercel.app` |
+| **API (live)** | https://nestwork-api.vercel.app → Swagger at [/swagger-ui](https://nestwork-api.vercel.app/swagger-ui) |
+| **Web app (live)** | https://nestwork-xi.vercel.app ("Demo login" as `demo@nestwork.test`) |
 | **Docs** | [`docs/`](docs): class diagram, architecture, deployment guide, OpenAPI spec, Insomnia collection, Q&A brief |
 
-*(Replace the URLs after deployment. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).)*
+*Hosting: API and web app on Vercel, PostgreSQL on Neon. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).*
 
 ## What's inside
 
@@ -55,13 +55,13 @@ docker compose exec api flask --app app seed
 
 ### Tests
 ```bash
-cd backend && pytest -q          # 29 tests: auth/2FA, tenancy, roles, vouching, matching, API keys, webhooks, XML, HATEOAS…
+cd backend && pytest -q          # 30 tests: auth/2FA, tenancy, roles, vouching, matching, API keys, webhooks, XML, HATEOAS…
 ```
 GitHub Actions runs the tests and the frontend build on every push ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 
 ### Enable real Google sign-in
 1. Google Cloud Console → *APIs & Services* → *Credentials* → **OAuth client ID** (Web application).
-2. Authorized redirect URI: `http://localhost:5001/api/v1/auth/google/callback` (and your Render URL in production).
+2. Authorized redirect URI: `http://localhost:5001/api/v1/auth/google/callback` (and `https://nestwork-api.vercel.app/api/v1/auth/google/callback` in production).
 3. Put `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in `backend/.env`. Scopes used: `openid email profile` (no Google verification review needed).
 
 ## Repository layout

@@ -19,6 +19,14 @@ def test_ticket_is_single_use(client):
     assert client.post("/api/v1/auth/exchange", json={"ticket": t}).status_code == 401
 
 
+def test_dev_login_domain_restriction(app, client):
+    app.config["DEV_LOGIN_DOMAIN"] = "nestwork.test"
+    assert client.post("/api/v1/auth/dev-login", json={"email": "victim@gmail.com"}).status_code == 403
+    assert client.post("/api/v1/auth/dev-login", json={"email": "demo@nestwork.test"}).status_code == 200
+    assert client.post("/api/v1/auth/dev-login", json={"email": "a@demo.nestwork.test"}).status_code == 200
+    assert client.post("/api/v1/auth/dev-login", json={"email": "x@evilnestwork.test"}).status_code == 403
+
+
 def test_refresh_rotates_and_logout_revokes(client, login):
     s = login("r@x.com")
     old = s.tokens["refresh_token"]

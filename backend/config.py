@@ -32,8 +32,11 @@ class Config:
 
     # Features
     ENABLE_DEV_LOGIN = os.getenv("ENABLE_DEV_LOGIN", "0") == "1"   # demo/testing only, never in production
+    # When set (e.g. "nestwork.test"), dev-login only accepts the fictional demo accounts of that domain,
+    # so the live demo can offer one-click login without letting anyone impersonate a real e-mail.
+    DEV_LOGIN_DOMAIN = os.getenv("DEV_LOGIN_DOMAIN", "").strip().lower()
     GEOCODING_ENABLED = os.getenv("GEOCODING_ENABLED", "1") == "1"
-    WEBHOOKS_ASYNC = True
+    WEBHOOKS_ASYNC = os.getenv("WEBHOOKS_ASYNC", "1") == "1"   # set 0 on serverless hosts (no background threads)
     RATELIMIT_ENABLED = True
     RATELIMIT_STORAGE_URI = os.getenv("RATELIMIT_STORAGE_URI", "memory://")
     PUBLIC_API_LIMIT = os.getenv("PUBLIC_API_LIMIT", "100 per hour")
