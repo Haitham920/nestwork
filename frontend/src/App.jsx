@@ -8,6 +8,7 @@ import Dashboard from './pages/Dashboard'
 import Communities from './pages/Communities'
 import CommunitySpace from './pages/CommunitySpace'
 import Profile from './pages/Profile'
+import Privacy from './pages/Privacy'
 
 function Private({ children }) {
   const { user, ready } = useAuth()
@@ -23,6 +24,7 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
+        <Route path="/privacy" element={<Privacy />} />
         <Route path="/dashboard" element={<Private><Dashboard /></Private>} />
         <Route path="/communities" element={<Private><Communities /></Private>} />
         <Route path="/c/:slug/*" element={<Private><CommunitySpace /></Private>} />

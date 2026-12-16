@@ -33,7 +33,7 @@ export default function Layout() {
         </div>
       </header>
       <main id="main" className="flex-1 max-w-6xl w-full mx-auto px-4 py-8"><Outlet /></main>
-      <footer className="text-center text-sm text-moss-700/70 py-6">Nestwork · Release 0 · Every community deserves a Nestwork. Demo data is fictional.</footer>
+      <footer className="text-center text-sm text-moss-700/70 py-6">Nestwork · Release 0 · Every community deserves a Nestwork. Demo data is fictional. · <Link to="/privacy" className="underline hover:text-moss-700">Privacy policy</Link></footer>
     </div>
   )
 }
