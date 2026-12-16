@@ -492,7 +492,7 @@
       "parentId": "fld_020",
       "name": "Vouch for pending member",
       "method": "POST",
-      "url": "{{ _.base_url }}/communities/{{ _.slug }}/members/20/vouch",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}/members/11/vouch",
       "headers": [],
       "body": {},
       "authentication": {
@@ -506,7 +506,7 @@
       "parentId": "fld_020",
       "name": "Approve / change role",
       "method": "PATCH",
-      "url": "{{ _.base_url }}/communities/{{ _.slug }}/members/20",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}/members/11",
       "headers": [
         {
           "name": "Content-Type",
