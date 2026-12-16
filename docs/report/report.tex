@@ -125,7 +125,7 @@ External services (API mashup, Chapter~1): Google OpenID Connect for sign-in, Op
 
 %---------------------------------------------------------------- 6
 \section{API design}
-\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.1cm}X@{}}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.9cm}X@{}}
 \toprule
 Resources & Nouns, versioned: \texttt{/api/v1/communities/\{slug\}/members}. About 95 operations on 45 paths.\\
 Verbs \& codes & \texttt{POST}$\to$201, \texttt{DELETE}$\to$204, validation$\to$422, forbidden$\to$403, conflict$\to$409, rate limit$\to$429. \texttt{PUT} (RSVP, skills) is idempotent; \texttt{POST} creates new resources.\\
@@ -138,12 +138,13 @@ Docs & Swagger UI at \texttt{/swagger-ui}, spec at \texttt{/openapi.json}, Insom
 \bottomrule
 \end{tabularx}
 
-\begin{lstlisting}
-GET /api/v1/communities/insat-robotics   ->  200
+\begin{lstlisting}[columns=fullflexible,keepspaces=true]
+GET /api/v1/communities/insat-robotics      ->  200 OK
 { "slug": "insat-robotics", "member_count": 10,
-  "_links": { "self":    {"href": "/api/v1/communities/insat-robotics", "method": "GET"},
-              "members": {"href": "/api/v1/communities/insat-robotics/members", "method": "GET"},
-              "join":    {"href": "/api/v1/communities/insat-robotics/join", "method": "POST"} } }
+  "_links": {
+    "self":    {"href": "/api/v1/communities/insat-robotics",         "method": "GET"},
+    "members": {"href": "/api/v1/communities/insat-robotics/members", "method": "GET"},
+    "join":    {"href": "/api/v1/communities/insat-robotics/join",    "method": "POST"} } }
 \end{lstlisting}
 
 \textbf{Mentor match score.} For mentee $M$ and candidate $T$ in the same community (only members who opted in): skills $50\cdot J$ where $J$ is the Jaccard similarity between $M$'s ``wants to learn'' skills and $T$'s skills; $+20$ same industry; $+15$ same city; $+15$ same cohort ($8$ if within two years). The response lists the breakdown and a human-readable ``why'', e.g. ``3 of 4 skills you want, same industry, same city''. No AI is involved, so every point is explainable.
