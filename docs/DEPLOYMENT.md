@@ -8,7 +8,7 @@ Live setup (December 2026):
 | API (Flask) | Vercel project `nestwork-api` (Python serverless function) | https://nestwork-api.vercel.app (Swagger: `/swagger-ui`) |
 | Database | Neon project `red-star-36947414`, branch `production`, db `neondb` | (connection string only in Vercel env vars) |
 
-Both Vercel projects are deployed from this repository with the Vercel CLI (`vercel deploy --prod` inside `backend/` and `frontend/`).
+Both Vercel projects are deployed from this repository with the Vercel CLI (`vercel deploy --prod` inside `backend/` and `frontend/`). Automatic deploys on GitHub pushes are turned off (root `vercel.json`), so the live site changes only when someone deploys on purpose.
 The Docker image and [`render.yaml`](../render.yaml) remain as a second option for container hosts (Render, Cloud Run) and for `docker compose` locally.
 
 ## 1. Neon (PostgreSQL)
