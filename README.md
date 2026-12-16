@@ -181,4 +181,3 @@ def valid(secret, timestamp, body, signature_header):
 
 **Haitham Maatar**, Web Services course project, January 2027.
 
-<sub>Demo data is fictional. School names such as INSAT or TBS appear only as the schools that clubs belong to and imply no endorsement.</sub>
