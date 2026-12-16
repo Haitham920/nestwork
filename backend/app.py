@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from flask import Flask, Response, jsonify, request
 from flask_smorest import Api
 from werkzeug.exceptions import HTTPException
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 load_dotenv()
 
@@ -16,6 +17,9 @@ from extensions import cors, db, jwt, limiter, migrate  # noqa: E402
 def create_app(config_object=Config):
     app = Flask(__name__)
     app.config.from_object(config_object)
+    # Behind Vercel/Render's proxy: trust one hop of X-Forwarded-* so url_for(_external=True) builds the https
+    # Google redirect URI and the rate limiter sees the client's IP, not the proxy's.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
     if not app.config.get("TESTING") and app.config["SECRET_KEY"].startswith("dev-") and os.getenv("FLASK_ENV") == "production":
         raise RuntimeError("Set SECRET_KEY in production.")
 

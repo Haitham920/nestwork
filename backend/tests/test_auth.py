@@ -27,6 +27,19 @@ def test_dev_login_domain_restriction(app, client):
     assert client.post("/api/v1/auth/dev-login", json={"email": "x@evilnestwork.test"}).status_code == 403
 
 
+def test_google_redirect_uri_uses_forwarded_https(app):
+    """Behind Vercel's proxy the Google redirect URI must be the public https address."""
+    from flask import url_for
+
+    @app.route("/_redirect_uri")
+    def _redirect_uri():
+        return url_for("auth.GoogleCallback", _external=True)
+
+    r = app.test_client().get("/_redirect_uri", base_url="http://internal:8000",
+                              headers={"X-Forwarded-Proto": "https", "X-Forwarded-Host": "nestwork-api.vercel.app"})
+    assert r.get_data(as_text=True) == "https://nestwork-api.vercel.app/api/v1/auth/google/callback"
+
+
 def test_refresh_rotates_and_logout_revokes(client, login):
     s = login("r@x.com")
     old = s.tokens["refresh_token"]
