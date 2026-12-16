@@ -23,6 +23,57 @@
       }
     },
     {
+      "_id": "env_live",
+      "_type": "environment",
+      "parentId": "env_002",
+      "name": "Live (Vercel)",
+      "data": {
+        "base_url": "https://nestwork-api.vercel.app/api/v1"
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "base_url"
+        ]
+      },
+      "color": "#2e7d32",
+      "isPrivate": false,
+      "metaSortKey": 0
+    },
+    {
+      "_id": "env_local",
+      "_type": "environment",
+      "parentId": "env_002",
+      "name": "Local",
+      "data": {
+        "base_url": "http://localhost:5001/api/v1"
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "base_url"
+        ]
+      },
+      "color": "#7f7f7f",
+      "isPrivate": false,
+      "metaSortKey": 1
+    },
+    {
+      "_id": "env_local_docker",
+      "_type": "environment",
+      "parentId": "env_002",
+      "name": "Local (Docker)",
+      "data": {
+        "base_url": "http://localhost:8000/api/v1"
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "base_url"
+        ]
+      },
+      "color": "#1565c0",
+      "isPrivate": false,
+      "metaSortKey": 2
+    },
+    {
       "_id": "fld_003",
       "_type": "request_group",
       "parentId": "wrk_001",
