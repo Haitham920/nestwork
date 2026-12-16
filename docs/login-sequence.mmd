@@ -1,0 +1,28 @@
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant B as Web app (React)
+    participant A as Nestwork API
+    participant G as Google (OIDC)
+    U->>B: Click "Sign in with Google"
+    B->>A: GET /auth/google/login
+    A-->>B: 302 to Google: client_id, redirect_uri, scope "openid email profile", state, nonce
+    B->>G: Authorization request
+    U->>G: Sign in and consent
+    G-->>B: 302 to /auth/google/callback?code&state
+    B->>A: GET /auth/google/callback?code&state
+    A->>G: Exchange code + client_secret
+    G-->>A: Access token + ID token (JWT signed by Google)
+    Note over A: Check state, verify ID token signature, issuer, audience, nonce.<br/>Find or create User + OAuthIdentity.
+    A-->>B: 302 to web app /auth/callback?ticket (one-time, 2 min, stored hashed)
+    B->>A: POST /auth/exchange {ticket}
+    alt Two-factor authentication off
+        A-->>B: access_token (JWT, 15 min) + refresh_token (7 days, rotating)
+    else Two-factor authentication on
+        A-->>B: {two_factor_required, temp_token (5 min, valid only for this step)}
+        U->>B: 6-digit code from the authenticator app (TOTP)
+        B->>A: POST /auth/2fa/verify {temp_token, code} (rate limited)
+        A-->>B: access_token + refresh_token
+    end
+    B->>A: API calls with Authorization: Bearer access_token
+    B->>A: POST /auth/refresh when it expires (old refresh token is revoked)

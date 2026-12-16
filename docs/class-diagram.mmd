@@ -1,51 +1,147 @@
+---
+title: Nestwork Release 0 - class diagram (19 tables)
+---
 classDiagram
-    class User {
-      id
-      email
-      full_name
-      avatar_url
-      headline
-      city / latitude / longitude
-      industry
-      open_to_mentor
-      totp_secret (encrypted)
-      two_factor_enabled
-    }
-    class OAuthIdentity { provider; subject }
-    class BackupCode { code_hash; used_at }
-    class RefreshToken { token_hash; expires_at; revoked }
-    class Community { slug; name; type; description; logo_url; visibility }
-    class Membership { role; status; joined_at }
-    class Cohort { label; year }
-    class Invitation { code; max_uses; uses; expires_at }
-    class Vouch { created_at }
-    class Experience { title; organization; city; start_date; end_date }
-    class Skill { name }
-    class Mentorship { topic; status; match_score }
-    class Opportunity { type; title; company; city; remote; apply_url; deadline }
-    class Event { title; starts_at; ends_at; location; online_url }
-    class RSVP { status }
-    class ApiKey { prefix; key_hash; scopes; last_used_at }
-    class Webhook { url; secret; events; active }
+    direction TB
 
-    User "1" --> "*" OAuthIdentity
-    User "1" --> "*" BackupCode
+    class User {
+        +int id
+        +String email  «unique»
+        +String full_name
+        +String avatar_url
+        +String headline
+        +String city
+        +String country
+        +float latitude
+        +float longitude
+        +String industry
+        +bool open_to_mentor
+        +String totp_secret_enc  «Fernet»
+        +bool two_factor_enabled
+        +DateTime created_at
+    }
+    class OAuthIdentity {
+        +String provider
+        +String subject
+    }
+    class RefreshToken {
+        +String token_hash  «SHA-256»
+        +DateTime expires_at
+        +bool revoked
+    }
+    class AuthTicket {
+        +String ticket_hash  «SHA-256»
+        +DateTime expires_at
+        +bool used
+    }
+    class BackupCode {
+        +String code_hash  «SHA-256»
+        +DateTime used_at
+    }
+    class Experience {
+        +String title
+        +String organization
+        +String city
+        +Date start_date
+        +Date end_date
+    }
+    class Skill {
+        +String name  «unique»
+    }
+    class UserSkill {
+        +String kind  «has | wants»
+    }
+    class Community {
+        +int id
+        +String slug  «unique»
+        +String name
+        +String type
+        +String description
+        +String logo_url
+        +String visibility  «public | private»
+        +DateTime created_at
+    }
+    class Membership {
+        +String role  «member | admin | owner»
+        +String status  «pending | verified | suspended»
+        +DateTime joined_at
+    }
+    class Cohort {
+        +String label
+        +int year
+    }
+    class Invitation {
+        +String code  «unique»
+        +int max_uses
+        +int uses
+        +DateTime expires_at
+    }
+    class Vouch {
+        +DateTime created_at
+    }
+    class Mentorship {
+        +String topic
+        +String status  «requested | accepted | declined | completed»
+        +int match_score
+        +DateTime created_at
+    }
+    class Opportunity {
+        +String type  «job | internship | freelance»
+        +String title
+        +String company
+        +String city
+        +bool remote
+        +bool referral_available
+        +String apply_url
+        +Date deadline
+    }
+    class Event {
+        +String title
+        +DateTime starts_at
+        +DateTime ends_at
+        +String location
+        +String online_url
+    }
+    class RSVP {
+        +String status  «going | maybe»
+    }
+    class ApiKey {
+        +String name
+        +String prefix
+        +String key_hash  «SHA-256»
+        +String scopes
+        +DateTime last_used_at
+        +bool revoked
+    }
+    class Webhook {
+        +String url
+        +String secret  «HMAC key»
+        +String events
+        +bool active
+    }
+
+    User "1" --> "*" OAuthIdentity : signs in with
     User "1" --> "*" RefreshToken
+    User "1" --> "*" AuthTicket
+    User "1" --> "*" BackupCode
     User "1" --> "*" Experience
-    User "*" --> "*" Skill : has / wants to learn
+    User "1" --> "*" UserSkill
+    Skill "1" --> "*" UserSkill
     User "1" --> "*" Membership
     Community "1" --> "*" Membership
+    Cohort "0..1" --> "*" Membership
     Community "1" --> "*" Cohort
-    Cohort "1" --> "*" Membership
     Community "1" --> "*" Invitation
-    Membership "1" --> "*" Vouch : gives
-    Membership "1" --> "*" Vouch : receives
+    Cohort "0..1" --> "*" Invitation
+    Membership "1" --> "*" Vouch : gives (voucher)
+    Membership "1" --> "*" Vouch : receives (candidate)
     Community "1" --> "*" Mentorship
     User "1" --> "*" Mentorship : mentor
     User "1" --> "*" Mentorship : mentee
     Community "1" --> "*" Opportunity
     User "1" --> "*" Opportunity : posts
     Community "1" --> "*" Event
+    User "1" --> "*" Event : creates
     Event "1" --> "*" RSVP
     User "1" --> "*" RSVP
     Community "1" --> "*" ApiKey

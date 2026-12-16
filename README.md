@@ -74,7 +74,7 @@ docs/       class diagram, architecture, deployment guide, OpenAPI spec, Insomni
 The very first commit (tag `classroom-baseline`) is the **unchanged classroom code**: `git diff classroom-baseline` shows everything that was added on top. Two classroom bugs were fixed on the way: `StudentSchema.items` should have been `reports`, and `PUT /report/<id>` crashed when it created a report without `student_id`.
 
 ## API at a glance
-Base path `/api/v1` · about 95 operations on 45 paths · full list in Swagger or [docs/openapi.json](docs/openapi.json) (import it into Insomnia).
+Base path `/api/v1` · 66 operations on 45 paths · full list in Swagger or [docs/openapi.json](docs/openapi.json) (import it into Insomnia).
 
 ```
 POST /auth/exchange · /auth/2fa/{setup,enable,verify,disable} · /auth/refresh · /auth/logout   GET /auth/google/login

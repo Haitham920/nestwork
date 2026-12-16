@@ -1,0 +1,70 @@
+% Full class diagram of Nestwork Release 0: the 19 tables of backend/models (same content as docs/class-diagram.mmd).
+% Needs: tikz with libraries shapes.multipart, positioning; color "moss".
+\newcommand{\st}[1]{\,{\color{black!55}\guillemotleft#1\guillemotright}}
+\begin{tikzpicture}[
+  font=\sffamily,
+  cls/.style={rectangle split, rectangle split parts=2, draw=moss, line width=.5pt,
+    rectangle split part fill={moss!14,white}, rectangle split part align={center,left},
+    align=left, inner xsep=3pt, inner ysep=2pt, minimum width=2.3cm,
+    font=\sffamily\fontsize{6.4}{7.5}\selectfont},
+  a/.style={draw=moss!75, line width=.45pt},
+  m/.style={font=\sffamily\fontsize{5.6}{6}\selectfont, text=moss, inner sep=1pt},
+  lab/.style={font=\sffamily\itshape\fontsize{5.8}{6}\selectfont, text=black!70, fill=white, inner sep=1pt},
+]
+% ---------------------------------------------------------------- identity and security
+\node[cls] (oauth)  at (1.6,13.6) {\textbf{OAuthIdentity}\nodepart{two}provider\\subject\st{unique per provider}};
+\node[cls] (rt)     at (1.6,10.55) {\textbf{RefreshToken}\nodepart{two}token\_hash\st{SHA-256}\\expires\_at\\revoked};
+\node[cls] (tick)   at (1.6,9.2)  {\textbf{AuthTicket}\nodepart{two}ticket\_hash\st{SHA-256}\\expires\_at\\used};
+\node[cls] (bc)     at (1.6,7.95)  {\textbf{BackupCode}\nodepart{two}code\_hash\st{SHA-256}\\used\_at};
+\node[cls] (exp)    at (1.6,3.9)  {\textbf{Experience}\nodepart{two}title\\organization\\city\\start\_date\\end\_date};
+\node[cls] (user)   at (6.4,9.2)  {\textbf{User}\nodepart{two}email\st{unique}\\full\_name\\avatar\_url\\headline\\city, country\\latitude, longitude\\industry\\open\_to\_mentor\\totp\_secret\_enc\st{Fernet}\\two\_factor\_enabled\\created\_at};
+\node[cls] (us)     at (6.9,5.4)  {\textbf{UserSkill}\nodepart{two}kind\st{has $|$ wants}};
+\node[cls] (skill)  at (6.9,3.4)  {\textbf{Skill}\nodepart{two}name\st{unique}};
+% ---------------------------------------------------------------- activity and membership
+\node[cls] (ment)   at (12.6,13.4) {\textbf{Mentorship}\nodepart{two}topic\\status\st{requested $|$ accepted $|$ declined $|$ completed}\\match\_score\\created\_at};
+\node[cls] (opp)    at (12.6,9.6)  {\textbf{Opportunity}\nodepart{two}type\st{job $|$ internship $|$ freelance}\\title, company\\city, remote\\description\\apply\_url\\referral\_available\\deadline\\created\_at};
+\node[cls] (mem)    at (12.6,7.15) {\textbf{Membership}\nodepart{two}role\st{member $|$ admin $|$ owner}\\status\st{pending $|$ verified $|$ suspended}\\joined\_at};
+\node[cls] (vouch)  at (12.6,3.6)  {\textbf{Vouch}\nodepart{two}created\_at};
+% ---------------------------------------------------------------- community (tenant) side
+\node[cls] (com)    at (18.6,8.6)  {\textbf{Community}\nodepart{two}slug\st{unique}\\name\\type\\description\\logo\_url\\visibility\st{public $|$ private}\\created\_at};
+\node[cls] (event)  at (19.4,13.3) {\textbf{Event}\nodepart{two}title\\description\\starts\_at, ends\_at\\location\\online\_url};
+\node[cls] (rsvp)   at (23.6,13.3) {\textbf{RSVP}\nodepart{two}status\st{going $|$ maybe}};
+\node[cls] (hook)   at (23.6,9.95) {\textbf{Webhook}\nodepart{two}url\\secret\st{HMAC key}\\events\\active};
+\node[cls] (key)    at (23.6,7.3)  {\textbf{ApiKey}\nodepart{two}name, prefix\\key\_hash\st{SHA-256}\\scopes\\last\_used\_at\\revoked};
+\node[cls] (cohort) at (18.6,4.6)  {\textbf{Cohort}\nodepart{two}label\\year};
+\node[cls] (inv)    at (23.6,3.8)  {\textbf{Invitation}\nodepart{two}code\st{unique}\\max\_uses, uses\\expires\_at};
+
+% ---------------------------------------------------------------- associations (1 = one side, * = many side)
+% User -> security tables
+\draw[a] (user.west|-rt) -- node[m,pos=.08,above]{1} node[m,pos=.92,above]{*} (rt.east|-rt);
+\draw[a] (user.west|-tick) -- node[m,pos=.08,above]{1} node[m,pos=.92,above]{*} (tick.east|-tick);
+\draw[a] (user.west|-bc) -- node[m,pos=.08,above]{1} node[m,pos=.92,above]{*} (bc.east|-bc);
+\draw[a] (5.35,0|-user.north) -- node[m,pos=.12,left]{1} (5.35,13.6) -- node[lab,pos=.45]{signs in with} node[m,pos=.92,above]{*} (oauth.east);
+\draw[a] (5.35,0|-user.south) -- node[m,pos=.06,left]{1} (5.35,3.9) -- node[m,pos=.88,above]{*} (exp.east);
+% skills (many-to-many through UserSkill)
+\draw[a] (6.9,0|-user.south) -- node[m,pos=.15,right]{1} node[m,pos=.85,right]{*} (us.north);
+\draw[a] (skill.north) -- node[m,pos=.2,right]{1} node[m,pos=.8,right]{*} (us.south);
+% User -> activity
+\draw[a] (7.4,0|-user.north) -- node[m,pos=.08,right]{1} (7.4,13.1) -- node[lab,pos=.5]{mentor} node[m,pos=.95,above]{*} (ment.west|-0,13.1);
+\draw[a] (6.9,0|-user.north) -- node[m,pos=.06,left]{1} (6.9,13.7) -- node[lab,pos=.5]{mentee} node[m,pos=.93,above]{*} (ment.west|-0,13.7);
+\draw[a] (user.east|-0,10.4) -- node[lab,pos=.5]{posts} node[m,pos=.07,above]{1} node[m,pos=.93,above]{*} (opp.west|-0,10.4);
+\draw[a] (user.east|-0,7.75) -- node[m,pos=.07,above]{1} node[m,pos=.93,above]{*} (mem.west|-0,7.75);
+\draw[a] (6.4,0|-user.north) -- node[m,pos=.05,left]{1} (6.4,14.95) -- node[lab,pos=.5]{creates} (19.0,14.95) -- node[m,pos=.6,right]{*} (19.0,0|-event.north);
+\draw[a] (5.85,0|-user.north) -- node[m,pos=.04,left]{1} (5.85,15.45) -- node[lab,pos=.5]{answers} (23.6,15.45) -- node[m,pos=.75,right]{*} (rsvp.north);
+% vouching between memberships
+\draw[a] (12.0,0|-mem.south) -- node[m,pos=.12,left]{1} node[lab,pos=.5]{gives} node[m,pos=.88,left]{*} (12.0,0|-vouch.north);
+\draw[a] (13.2,0|-mem.south) -- node[m,pos=.12,right]{1} node[lab,pos=.5]{receives} node[m,pos=.88,right]{*} (13.2,0|-vouch.north);
+% Community -> tenant-owned tables
+\draw[a] (com.west|-0,9.6) -- node[m,pos=.07,above]{1} node[m,pos=.93,above]{*} (opp.east|-0,9.6);
+\draw[a] (com.west|-0,7.75) -- node[m,pos=.07,above]{1} node[m,pos=.93,above]{*} (mem.east|-0,7.75);
+\draw[a] (17.7,0|-com.north) -- node[m,pos=.2,right]{1} (17.7,12.95) -- node[m,pos=.93,above]{*} (ment.east|-0,12.95);
+\draw[a] (19.4,0|-com.north) -- node[m,pos=.15,right]{1} node[m,pos=.85,right]{*} (event.south);
+\draw[a] (event.east) -- node[m,pos=.12,above]{1} node[m,pos=.88,above]{*} (rsvp.west);
+\draw[a] (com.east|-0,9.45) -- node[m,pos=.08,above]{1} node[m,pos=.92,above]{*} (hook.west|-0,9.45);
+\draw[a] (com.east|-0,7.7) -- node[m,pos=.08,above]{1} node[m,pos=.92,above]{*} (key.west|-0,7.7);
+\draw[a] (com.south) -- node[m,pos=.15,right]{1} node[m,pos=.85,right]{*} (cohort.north);
+\draw[a] (19.6,0|-com.south) -- node[m,pos=.2,right]{1} (19.6,5.75) -- (23.6,5.75) -- node[m,pos=.6,right]{*} (inv.north);
+% cohorts
+\draw[a] (cohort.east|-0,4.2) -- node[m,pos=.1,above]{0..1} node[m,pos=.9,above]{*} (inv.west|-0,4.2);
+\draw[a] (cohort.west) -- node[m,pos=.08,above]{0..1} (14.2,0|-cohort.west) -- node[m,pos=.85,right]{*} (14.2,0|-mem.south);
+\end{tikzpicture}
