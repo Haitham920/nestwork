@@ -1,0 +1,52 @@
+classDiagram
+    class User {
+      id
+      email
+      full_name
+      avatar_url
+      headline
+      city / latitude / longitude
+      industry
+      open_to_mentor
+      totp_secret (encrypted)
+      two_factor_enabled
+    }
+    class OAuthIdentity { provider; subject }
+    class BackupCode { code_hash; used_at }
+    class RefreshToken { token_hash; expires_at; revoked }
+    class Community { slug; name; type; description; logo_url; visibility }
+    class Membership { role; status; joined_at }
+    class Cohort { label; year }
+    class Invitation { code; max_uses; uses; expires_at }
+    class Vouch { created_at }
+    class Experience { title; organization; city; start_date; end_date }
+    class Skill { name }
+    class Mentorship { topic; status; match_score }
+    class Opportunity { type; title; company; city; remote; apply_url; deadline }
+    class Event { title; starts_at; ends_at; location; online_url }
+    class RSVP { status }
+    class ApiKey { prefix; key_hash; scopes; last_used_at }
+    class Webhook { url; secret; events; active }
+
+    User "1" --> "*" OAuthIdentity
+    User "1" --> "*" BackupCode
+    User "1" --> "*" RefreshToken
+    User "1" --> "*" Experience
+    User "*" --> "*" Skill : has / wants to learn
+    User "1" --> "*" Membership
+    Community "1" --> "*" Membership
+    Community "1" --> "*" Cohort
+    Cohort "1" --> "*" Membership
+    Community "1" --> "*" Invitation
+    Membership "1" --> "*" Vouch : gives
+    Membership "1" --> "*" Vouch : receives
+    Community "1" --> "*" Mentorship
+    User "1" --> "*" Mentorship : mentor
+    User "1" --> "*" Mentorship : mentee
+    Community "1" --> "*" Opportunity
+    User "1" --> "*" Opportunity : posts
+    Community "1" --> "*" Event
+    Event "1" --> "*" RSVP
+    User "1" --> "*" RSVP
+    Community "1" --> "*" ApiKey
+    Community "1" --> "*" Webhook

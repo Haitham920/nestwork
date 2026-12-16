@@ -1,0 +1,755 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_source": "nestwork",
+  "resources": [
+    {
+      "_id": "wrk_001",
+      "_type": "workspace",
+      "name": "Nestwork API",
+      "description": "Nestwork R0 collection. Set base_url and access_token in the environment."
+    },
+    {
+      "_id": "env_002",
+      "_type": "environment",
+      "parentId": "wrk_001",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:5001/api/v1",
+        "access_token": "PASTE_ACCESS_TOKEN",
+        "refresh_token": "",
+        "slug": "insat-robotics",
+        "api_key": "nw_..."
+      }
+    },
+    {
+      "_id": "fld_003",
+      "_type": "request_group",
+      "parentId": "wrk_001",
+      "name": "1. Auth & 2FA"
+    },
+    {
+      "_id": "req_004",
+      "_type": "request",
+      "parentId": "fld_003",
+      "name": "Google login (open in browser)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/auth/google/login",
+      "headers": [],
+      "body": {}
+    },
+    {
+      "_id": "req_005",
+      "_type": "request",
+      "parentId": "fld_003",
+      "name": "Demo login -> ticket (dev only)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/dev-login",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"demo@nestwork.test\"\n}"
+      }
+    },
+    {
+      "_id": "req_006",
+      "_type": "request",
+      "parentId": "fld_003",
+      "name": "Exchange ticket -> tokens",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/exchange",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"ticket\": \"PASTE_TICKET\"\n}"
+      }
+    },
+    {
+      "_id": "req_007",
+      "_type": "request",
+      "parentId": "fld_003",
+      "name": "2FA setup (QR)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/2fa/setup",
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_008",
+      "_type": "request",
+      "parentId": "fld_003",
+      "name": "2FA enable",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/2fa/enable",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"code\": \"123456\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_009",
+      "_type": "request",
+      "parentId": "fld_003",
+      "name": "2FA verify (login step 2)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/2fa/verify",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"temp_token\": \"PASTE\",\n  \"code\": \"123456\"\n}"
+      }
+    },
+    {
+      "_id": "req_010",
+      "_type": "request",
+      "parentId": "fld_003",
+      "name": "Refresh token",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/refresh",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"refresh_token\": \"{{ _.refresh_token }}\"\n}"
+      }
+    },
+    {
+      "_id": "req_011",
+      "_type": "request",
+      "parentId": "fld_003",
+      "name": "Logout",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/logout",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"refresh_token\": \"{{ _.refresh_token }}\"\n}"
+      }
+    },
+    {
+      "_id": "fld_012",
+      "_type": "request_group",
+      "parentId": "wrk_001",
+      "name": "2. Me"
+    },
+    {
+      "_id": "req_013",
+      "_type": "request",
+      "parentId": "fld_012",
+      "name": "My profile",
+      "method": "GET",
+      "url": "{{ _.base_url }}/me",
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_014",
+      "_type": "request",
+      "parentId": "fld_012",
+      "name": "Update profile",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/me",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"headline\": \"Data engineer\",\n  \"city\": \"Paris\",\n  \"open_to_mentor\": true\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_015",
+      "_type": "request",
+      "parentId": "fld_012",
+      "name": "Replace my skills (PUT, idempotent)",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/me/skills",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"skills\": [\n    \"Python\",\n    \"SQL\"\n  ],\n  \"wants_to_learn\": [\n    \"Docker\"\n  ]\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_016",
+      "_type": "request",
+      "parentId": "fld_012",
+      "name": "Add experience",
+      "method": "POST",
+      "url": "{{ _.base_url }}/me/experiences",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"title\": \"Engineer\",\n  \"organization\": \"ACME\",\n  \"start_date\": \"2022-09-01\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_017",
+      "_type": "request",
+      "parentId": "fld_012",
+      "name": "My communities",
+      "method": "GET",
+      "url": "{{ _.base_url }}/me/communities",
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_018",
+      "_type": "request",
+      "parentId": "fld_012",
+      "name": "My mentorships",
+      "method": "GET",
+      "url": "{{ _.base_url }}/me/mentorships",
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_019",
+      "_type": "request",
+      "parentId": "fld_012",
+      "name": "Public profile",
+      "method": "GET",
+      "url": "{{ _.base_url }}/users/2",
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "fld_020",
+      "_type": "request_group",
+      "parentId": "wrk_001",
+      "name": "3. Communities & members"
+    },
+    {
+      "_id": "req_021",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Browse communities (JSON)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/communities?page=1&per_page=5",
+      "headers": [],
+      "body": {}
+    },
+    {
+      "_id": "req_022",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Browse communities (XML)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/communities",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/xml"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_023",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Create community",
+      "method": "POST",
+      "url": "{{ _.base_url }}/communities",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"My Club Alumni\",\n  \"type\": \"club\",\n  \"visibility\": \"public\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_024",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Community detail (HATEOAS)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}",
+      "headers": [],
+      "body": {}
+    },
+    {
+      "_id": "req_025",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Create cohort",
+      "method": "POST",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}/cohorts",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"label\": \"Class of 2025\",\n  \"year\": 2025\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_026",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Create invitation",
+      "method": "POST",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}/invitations",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"max_uses\": 10\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_027",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Join community",
+      "method": "POST",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}/join",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"invite_code\": \"DEMO-INSAT-\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_028",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Directory with filters",
+      "method": "GET",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}/members?skill=python&city=Tunis&page=1",
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_029",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Vouch for pending member",
+      "method": "POST",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}/members/20/vouch",
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_030",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Approve / change role",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}/members/20",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"status\": \"verified\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_031",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Stats",
+      "method": "GET",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}/stats",
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_032",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Map",
+      "method": "GET",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}/map",
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "fld_033",
+      "_type": "request_group",
+      "parentId": "wrk_001",
+      "name": "4. Mentorship, jobs, events"
+    },
+    {
+      "_id": "req_034",
+      "_type": "request",
+      "parentId": "fld_033",
+      "name": "Ranked mentors (with score breakdown)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}/mentors",
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_035",
+      "_type": "request",
+      "parentId": "fld_033",
+      "name": "Request mentorship",
+      "method": "POST",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}/mentorships",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"mentor_id\": 2,\n  \"topic\": \"Career advice\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_036",
+      "_type": "request",
+      "parentId": "fld_033",
+      "name": "Accept mentorship",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/mentorships/1",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"status\": \"accepted\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_037",
+      "_type": "request",
+      "parentId": "fld_033",
+      "name": "Post opportunity",
+      "method": "POST",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}/opportunities",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"type\": \"internship\",\n  \"title\": \"Backend intern\",\n  \"company\": \"ACME\",\n  \"city\": \"Tunis\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_038",
+      "_type": "request",
+      "parentId": "fld_033",
+      "name": "List opportunities (filter)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}/opportunities?type=internship&remote=false",
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_039",
+      "_type": "request",
+      "parentId": "fld_033",
+      "name": "Create event",
+      "method": "POST",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}/events",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"title\": \"Reunion\",\n  \"starts_at\": \"2027-03-01T18:00:00\",\n  \"location\": \"Tunis\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_040",
+      "_type": "request",
+      "parentId": "fld_033",
+      "name": "RSVP (PUT idempotent)",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/events/1/rsvp",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"status\": \"going\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_041",
+      "_type": "request",
+      "parentId": "fld_033",
+      "name": "Calendar .ics",
+      "method": "GET",
+      "url": "{{ _.base_url }}/events/1/calendar.ics",
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "fld_042",
+      "_type": "request_group",
+      "parentId": "wrk_001",
+      "name": "5. Developer platform"
+    },
+    {
+      "_id": "req_043",
+      "_type": "request",
+      "parentId": "fld_042",
+      "name": "Create API key (shown once)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}/api-keys",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Club website\",\n  \"scopes\": [\n    \"read:opportunities\",\n    \"read:events\"\n  ]\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_044",
+      "_type": "request",
+      "parentId": "fld_042",
+      "name": "Create webhook",
+      "method": "POST",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}/webhooks",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"url\": \"https://webhook.site/your-id\",\n  \"events\": [\n    \"opportunity.created\",\n    \"member.verified\"\n  ]\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_045",
+      "_type": "request",
+      "parentId": "fld_042",
+      "name": "Send test webhook",
+      "method": "POST",
+      "url": "{{ _.base_url }}/communities/{{ _.slug }}/webhooks/1/test",
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_046",
+      "_type": "request",
+      "parentId": "fld_042",
+      "name": "PUBLIC opportunities with X-API-Key",
+      "method": "GET",
+      "url": "{{ _.base_url }}/public/communities/{{ _.slug }}/opportunities",
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.api_key }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_047",
+      "_type": "request",
+      "parentId": "fld_042",
+      "name": "PUBLIC events with X-API-Key",
+      "method": "GET",
+      "url": "{{ _.base_url }}/public/communities/{{ _.slug }}/events",
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.api_key }}"
+        }
+      ],
+      "body": {}
+    }
+  ]
+}

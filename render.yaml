@@ -1,0 +1,26 @@
+# Render Blueprint: "New + > Blueprint" in the Render dashboard
+services:
+  - type: web
+    name: nestwork-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL      # Neon connection string
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: FRONTEND_URL      # e.g. https://nestwork.vercel.app
+        sync: false
+      - key: CORS_ORIGINS      # same value as FRONTEND_URL
+        sync: false
+      - key: ENABLE_DEV_LOGIN  # set to 1 ONLY for the demo seed users, then back to 0
+        value: "0"

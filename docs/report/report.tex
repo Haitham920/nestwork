@@ -1,0 +1,183 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,tabularx,graphicx,xcolor,enumitem,hyperref,array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{listings}
+\definecolor{moss}{HTML}{1F5A3F}\definecolor{amber}{HTML}{E8891B}
+\hypersetup{colorlinks=true,linkcolor=moss,urlcolor=moss}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,rulecolor=\color{moss!40}}
+\setlist{nosep}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{moss}}{\thesection}{.6em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+
+\begin{document}
+%---------------------------------------------------------------- cover
+\begin{titlepage}
+\centering\vspace*{3cm}
+{\fontsize{44}{50}\selectfont\bfseries Nest\textcolor{amber}{work}\par}
+\vspace{.4cm}{\Large\itshape Every community deserves a Nestwork.\par}
+\vspace{1.2cm}{\Large An open, multi-tenant REST API for community alumni networks\par}
+{\large Release 0\par}
+\vspace{3cm}
+{\large Web Services Course Project\par}
+\vspace{.6cm}{\large \textbf{Author:} [Your name]\par}
+{\large \textbf{Date:} January 2027\par}
+\vspace{1.5cm}
+{\normalsize API: \url{https://<render-service>.onrender.com}\par
+Web app: \url{https://<vercel-app>.vercel.app}\par
+Code: \url{https://github.com/<user>/nestwork}\par}
+\vfill
+\end{titlepage}
+
+\begin{abstract}
+When people leave a student club, a bootcamp or a volunteering programme, the link between them usually dies and is replaced by a silent chat group. Alumni platforms exist, but they are paid, closed products designed for universities and companies. \emph{Nestwork} is a free, open, multi-tenant REST API that lets any small community create its own alumni network: communities and cohorts, trust by invitation and vouching, profiles with career timelines, a members directory, mentor matching with a transparent score, an opportunities board, events with calendar export, an alumni map, and a developer platform with API keys and signed webhooks. Security relies on OAuth~2.0 with OpenID Connect (Google), self-issued JWTs and TOTP two-factor authentication. This report presents the motivation, the state of the art, the model, the architecture, the API design, the security design, the deployment, a business model and the roadmap of releases~1 to~4.
+\end{abstract}
+
+%---------------------------------------------------------------- 1
+\section{Motivation}
+A club, a bootcamp or an NGO produces people who later hold jobs, move cities and gain experience that current members could use. Today this value is lost: the connection survives only as a chat group. Large universities solve this with commercial alumni software; a thirty-person club cannot. LinkedIn does not fill the gap either: its groups are generic and its API reserves profile and career data for approved partners.
+
+Nestwork is therefore designed \textbf{API first}. Its three kinds of consumers explain why an API, and not just a website, is the right product:
+\begin{enumerate}
+\item the Nestwork web app (our own React frontend);
+\item the communities' own websites and tools, through \textbf{API keys} and \textbf{webhooks};
+\item any future client: mobile applications, partner platforms, AI assistants.
+\end{enumerate}
+In line with the read-write Web~2.0 idea of Chapter~1, there is no pre-loaded dataset: every row is created through the API by communities and alumni themselves.
+
+%---------------------------------------------------------------- 2
+\section{State of the art}
+\textbf{Searching for existing APIs.} ProgrammableWeb, the directory suggested for this check, has been shut down (sources date the closure between late 2022 and early 2023). We therefore searched its successors: the Postman API Network, RapidAPI Hub, the APIs.guru OpenAPI directory and the GitHub \texttt{public-apis} list, plus the websites of alumni-software vendors. We found no free, open, multi-community alumni API. The name ``Alumnest'' was also rejected during the design phase because an alumni platform with that name already exists.
+
+\textbf{Competitor review.} Table~\ref{tab:cmp} summarises public information (vendor pricing pages and third-party review sites, consulted December 2026; most vendors publish no prices and quote on request, so cells reflect what is publicly visible and should be re-checked before relying on them).
+
+\begin{table}[h]\centering\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l*{8}{>{\centering\arraybackslash}X}@{}}
+\toprule
+ & Open public API & Free for small comm. & Multi-community account & Trust / vouching & Mentor matching & Web-hooks & XML + JSON & Self-serve setup\\
+\midrule
+\textbf{Nestwork} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ (transparent) & $\checkmark$ & $\checkmark$ & $\checkmark$\\
+Hivebrite & customers only & -- & -- & -- & add-on & -- & ? & -- \\
+Graduway / Gravyty & ? & -- & -- & -- & $\checkmark$ & ? & ? & -- \\
+Almabase & ? & -- & -- & -- & $\checkmark$ & ? & ? & demo / trial \\
+PeopleGrove & ? & -- & -- & -- & $\checkmark$ & ? & ? & -- \\
+LinkedIn Groups & partners only & $\checkmark$ & $\checkmark$ & -- & -- & -- & -- & $\checkmark$ \\
+Discord / WhatsApp & bots only & $\checkmark$ & $\checkmark$ & -- & -- & partly & -- & $\checkmark$ \\
+\bottomrule
+\end{tabularx}
+\caption{Feature comparison. ``?'' = not publicly documented; ``--'' = not offered.}\label{tab:cmp}
+\end{table}
+
+%---------------------------------------------------------------- 3
+\section{Scope of Release 0}
+\textbf{In scope:} authentication and security; communities, cohorts, invitations and vouching; profiles with career timeline; directory with filters and pagination; mentorship with match score; opportunities; events with RSVP and \texttt{.ics} export; alumni map and statistics; API keys and webhooks; JSON/XML negotiation, HATEOAS and pagination. \textbf{Out of scope} (roadmap): messaging, notifications, LinkedIn import, AI matching, mobile app, donations, white-label, AI-agent access, recruiter marketplace.
+
+Roles are \emph{per community}: visitor, pending member, member, admin, owner. Members may read the directory, post opportunities, request mentors and RSVP; admins create events, invitations and cohorts, approve members and manage keys and webhooks; only the owner deletes the community or transfers ownership.
+
+%---------------------------------------------------------------- 4
+\section{Model}
+The classroom model was \texttt{Student 1--N Report}. Release~0 generalises it into a multi-tenant model where \texttt{User N--N Community} through \texttt{Membership}, which carries the role and status. Figure~\ref{fig:uml} shows the core classes; the complete diagram (19 tables) is in the repository (\texttt{docs/class-diagram.mmd}).
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[
+ cls/.style={draw=moss,rounded corners=3pt,fill=moss!6,align=left,font=\scriptsize,inner sep=4pt,minimum width=2.5cm},
+ ttl/.style={font=\scriptsize\bfseries\color{moss}},
+ rel/.style={-{Stealth[length=2mm]},thick,moss!70},node distance=1.0cm and 1.5cm]
+\node[cls] (user) {\textbf{User}\\email, full\_name, city,\\industry, open\_to\_mentor,\\totp\_secret (enc.),\\two\_factor\_enabled};
+\node[cls,right=2.6cm of user] (mem) {\textbf{Membership}\\role, status, joined\_at\\\textit{(user, community unique)}};
+\node[cls,right=2.6cm of mem] (com) {\textbf{Community}\\slug, name, type,\\visibility, description};
+\node[cls,below=of user] (exp) {\textbf{Experience}\\title, organization,\\start/end date};
+\node[cls,below=of mem] (vouch) {\textbf{Vouch}\\voucher $\rightarrow$ candidate};
+\node[cls,below=of com] (coh) {\textbf{Cohort}\\label, year};
+\node[cls,below=1.2cm of exp] (ment) {\textbf{Mentorship}\\topic, status, match\_score};
+\node[cls,below=1.2cm of vouch] (opp) {\textbf{Opportunity / Event}\\+ RSVP};
+\node[cls,below=1.2cm of coh] (dev) {\textbf{ApiKey / Webhook}\\Invitation};
+\draw[rel] (user)--node[above,font=\tiny]{1..*}(mem);
+\draw[rel] (com)--node[above,font=\tiny]{1..*}(mem);
+\draw[rel] (user)--node[left,font=\tiny]{1..*}(exp);
+\draw[rel] (mem)--node[left,font=\tiny]{gives/receives}(vouch);
+\draw[rel] (com)--node[left,font=\tiny]{1..*}(coh);
+\draw[rel] (user.south east)--node[above,font=\tiny,sloped]{mentor / mentee}(ment.north east);
+\draw[rel] (com.south east)--(dev.north east);
+\draw[rel] (com.south west) to[bend right=8] node[above,font=\tiny,sloped]{community\_id}(opp.north east);
+\end{tikzpicture}
+\caption{Core classes of Nestwork (simplified).}\label{fig:uml}
+\end{figure}
+
+\textbf{Multi-tenancy.} All communities share one database and each community-owned row carries a \texttt{community\_id}. One schema or database per community would be overkill and impossible on free hosting; shared rows are the standard SaaS approach. A single guard (\texttt{require\_member}) enforces tenant isolation, and an automated test checks that a member of community~A receives HTTP~403 on every resource of community~B.
+
+%---------------------------------------------------------------- 5
+\section{Architecture and technology choices}
+\begin{itemize}
+\item \textbf{Flask + flask-smorest.} It is the stack of the semester, so the project is a direct evolution of the classroom code (first Git commit, tag \texttt{classroom-baseline}). It generates OpenAPI/Swagger documentation automatically and Marshmallow validates every input. REST is an architectural style, not a library: FastAPI would have been equally REST.
+\item \textbf{PostgreSQL (Neon) rather than MongoDB.} The data is strongly relational (users $\leftrightarrow$ communities $\leftrightarrow$ mentorships) and needs integrity constraints (unique membership, unique vouch). Schema changes are managed with Alembic migrations, replacing \texttt{db.create\_all()}.
+\item \textbf{React + Vite + Tailwind + Leaflet} for the web app; \textbf{Docker} for the API; \textbf{Render} (API), \textbf{Neon} (database) and \textbf{Vercel} (frontend) for free hosting without a credit card. Render's own free database expires, so Neon is used instead.
+\item \textbf{Quality.} 29 automated pytest tests run in GitHub Actions on every push.
+\end{itemize}
+External services (API mashup, Chapter~1): Google OpenID Connect for sign-in, OpenStreetMap Nominatim to geocode cities (called once, when a profile's city changes, respecting its one request per second policy), OpenStreetMap tiles with Leaflet for the map, and the open iCalendar format for event export.
+
+%---------------------------------------------------------------- 6
+\section{API design}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.1cm}X@{}}
+\toprule
+Resources & Nouns, versioned: \texttt{/api/v1/communities/\{slug\}/members}. About 95 operations on 45 paths.\\
+Verbs \& codes & \texttt{POST}$\to$201, \texttt{DELETE}$\to$204, validation$\to$422, forbidden$\to$403, conflict$\to$409, rate limit$\to$429. \texttt{PUT} (RSVP, skills) is idempotent; \texttt{POST} creates new resources.\\
+Stateless & Each request carries \texttt{Authorization: Bearer <JWT>}; permissions are read from the database per community.\\
+Content negotiation & \texttt{Accept: application/xml} turns any JSON answer into XML; the default is JSON.\\
+HATEOAS & Resources return \texttt{\_links} (self, members, join, vouch, rsvp, calendar\ldots) and pages return \texttt{prev}/\texttt{next}.\\
+Pagination \& filters & \texttt{?page=2\&per\_page=20\&skill=python\&city=Tunis}; envelope with \texttt{total} and \texttt{pages}.\\
+Errors & Uniform body \texttt{\{code, status, message\}}.\\
+Docs & Swagger UI at \texttt{/swagger-ui}, spec at \texttt{/openapi.json}, Insomnia collection in the repository.\\
+\bottomrule
+\end{tabularx}
+
+\begin{lstlisting}
+GET /api/v1/communities/insat-robotics   ->  200
+{ "slug": "insat-robotics", "member_count": 10,
+  "_links": { "self":    {"href": "/api/v1/communities/insat-robotics", "method": "GET"},
+              "members": {"href": "/api/v1/communities/insat-robotics/members", "method": "GET"},
+              "join":    {"href": "/api/v1/communities/insat-robotics/join", "method": "POST"} } }
+\end{lstlisting}
+
+\textbf{Mentor match score.} For mentee $M$ and candidate $T$ in the same community (only members who opted in): skills $50\cdot J$ where $J$ is the Jaccard similarity between $M$'s ``wants to learn'' skills and $T$'s skills; $+20$ same industry; $+15$ same city; $+15$ same cohort ($8$ if within two years). The response lists the breakdown and a human-readable ``why'', e.g. ``3 of 4 skills you want, same industry, same city''. No AI is involved, so every point is explainable.
+
+\textbf{Trust.} A newcomer using an invite code is verified at once; otherwise she is \emph{pending} and becomes verified after \textbf{two vouches} from verified members or an admin's approval. This is how the database ``collects itself'' while keeping fake alumni out.
+
+%---------------------------------------------------------------- 7
+\section{Security}
+\textbf{Login.} Factor~1 (something you \emph{know}) is the Google account, through the OAuth~2.0 authorization-code flow with OpenID Connect: the API redirects to Google with a random \texttt{state}, receives a \texttt{code}, exchanges it with its client secret for an access token and an ID token, and verifies the ID token's signature and audience. Google's tokens are used once to identify the user; the API then issues \textbf{its own} tokens, so Google never touches the rest of the API. A one-time ticket (hashed, two minutes) transports the result to the frontend so no token ever appears in a URL.
+
+\textbf{Tokens.} Access token: JWT (HS256), 15 minutes, containing only the user id. Refresh token: random, seven days, stored hashed, rotated at each use and revoked at logout.
+
+\textbf{Factor~2 (something you \emph{have}): TOTP, RFC~6238.} The server creates a random secret, shown as a QR code; the app and the server then compute the same code $=\mathrm{HMAC\text{-}SHA1}(\text{secret},\lfloor t/30\rfloor)$ truncated to six digits, with $\pm1$ step tolerated for clock drift. No network is needed on the phone. The secret is encrypted at rest (Fernet); eight single-use backup codes are stored hashed to handle a lost phone; \texttt{/auth/2fa/verify} is rate limited against brute force; the temporary token issued between the two factors is refused by every other endpoint.
+
+\textbf{Developer platform.} API keys are random, shown once, stored as SHA-256 hashes, scoped to one community and rate limited (100 requests per hour, then 429). Webhooks carry \texttt{X-Nestwork-Signature: sha256=HMAC(secret, timestamp.body)}: the receiver recomputes it, which proves origin and integrity (the HMAC of Chapter~3). Other measures: Marshmallow validation everywhere, CORS limited to the frontend, HTTPS on Render and Vercel, secrets in environment variables, city-level locations only.
+
+%---------------------------------------------------------------- 8
+\section{Deployment}
+The API runs from its Dockerfile on Render (migrations applied at start, gunicorn as server), the database on Neon (PostgreSQL), the React app on Vercel. Google's redirect URI points to the Render URL. The free tiers cost nothing and need no card; the cold start of Render (about one minute) is handled by warming the service before use. A \texttt{docker-compose.yml} starts API and PostgreSQL locally. The deployment guide is \texttt{docs/DEPLOYMENT.md}.
+
+%---------------------------------------------------------------- 9
+\section{Business model}
+Freemium, in the API-economy tradition of Chapter~1. \textbf{Free:} up to 200 members and 100 API requests per hour. \textbf{Pro} (per community, monthly): analytics, white-label branding, higher limits, more webhooks. \textbf{Later:} paid recruiter access to opted-in talent across communities and sponsored opportunity posts. Because communities are free to join and admins are the buyers, growth comes bottom-up, one club at a time.
+
+%---------------------------------------------------------------- 10
+\section{Conclusion and future releases}
+Starting from a two-table classroom API, Release~0 delivers a complete, tested, deployed product that applies the course end to end: REST constraints, HATEOAS, XML/JSON, API mashup, OAuth~2.0/OIDC, JWT, two-factor authentication, API keys and HMAC. Honest limits: refresh tokens are the only server-side state, the free hosting sleeps when idle, and geocoding depends on a public service.
+
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}l X@{}}
+\toprule
+R1 & Messaging, e-mail/push notifications, LinkedIn profile import, more sign-in providers.\\
+R2 & AI mentor matching, analytics dashboard for admins (paid tier), white-label branding.\\
+R3 & Mobile app, fundraising and donations, MCP/AI-assistant access (``find me a mentor in data science'').\\
+R4 & Cross-community recruiter marketplace (B2B revenue), ``Sign in with Nestwork'' as an OAuth provider.\\
+\bottomrule
+\end{tabularx}
+
+\vspace{4pt}\textbf{AI tools.} Claude Code was used for planning, coding and documentation; the full conversation log is delivered with the project.
+\end{document}
