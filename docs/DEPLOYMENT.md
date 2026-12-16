@@ -18,7 +18,9 @@ The Docker image and [`render.yaml`](../render.yaml) remain as a second option f
 3. Use the **pooled** connection string (host contains `-pooler`) for the serverless API.
 
 ## 2. API on Vercel (`backend/`)
-Vercel detects Flask (`app.py` exports `app`) and runs it on Python 3.12. `.vercelignore` keeps the venv, tests and local DB out of the bundle.
+Vercel detects Flask (`app.py` exports `app`) and runs it on Python 3.12. `.vercelignore` keeps the venv, tests and local DB out of the bundle. `backend/vercel.json` pins the function to **fra1 (Frankfurt)**, next to the Neon database (aws-eu-central-1): a list request takes about 0.4 s instead of 1.1 s from Washington.
+
+`config.py` accepts any Postgres URL flavour and pins the psycopg2 driver (SQLAlchemy 2.1 defaults to psycopg 3, which is not installed).
 
 Environment variables (Production):
 
@@ -45,6 +47,7 @@ Serverless notes: flask-limiter uses in-memory storage, so limits are per functi
 Environment variables: `VITE_API_URL=https://nestwork-api.vercel.app`, `VITE_DEMO_LOGIN=1` (shows the demo login box). They are baked in at build time: redeploy after a change (`cd frontend; vercel deploy --prod`). `vercel.json` rewrites every path to `index.html` (SPA routing).
 
 ## 5. Demo day checklist
+- Run the live check: `cd backend; python live_check.py` (15 checks: health, XML, CORS, demo-login guard, 401/404 rules, members, mentors, .ics, Swagger). All passed on 16 Dec 2026.
 - Open https://nestwork-xi.vercel.app once a minute before presenting (the first request wakes the function and Neon; a few seconds at most).
 - No Google needed for the demo: "Demo login" as `demo@nestwork.test` (owner) or `demo2@nestwork.test` (admin).
 - Phone with the authenticator app, charged, for the 2FA demo.

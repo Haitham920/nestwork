@@ -1,10 +1,17 @@
 import os
+import re
+
+
+def _db_url(url: str) -> str:
+    """Accept any Postgres URL flavour (postgres://, postgresql+psycopg://, ...) and pin the installed psycopg2 driver
+    (SQLAlchemy 2.1 made psycopg 3 the default for plain postgresql:// URLs)."""
+    return re.sub(r"^postgres(ql)?(\+\w+)?://", "postgresql+psycopg2://", url.strip().strip("'\""))
 
 
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-change-me")
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", os.getenv("SECRET_KEY", "dev-jwt-secret-change-me-32bytes-min"))
-    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///data.db").replace("postgres://", "postgresql://", 1)
+    SQLALCHEMY_DATABASE_URI = _db_url(os.getenv("DATABASE_URL", "sqlite:///data.db"))
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
     PROPAGATE_EXCEPTIONS = True

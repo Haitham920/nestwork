@@ -57,6 +57,7 @@ docker compose exec api flask --app app seed
 ```bash
 cd backend && pytest -q          # 30 tests: auth/2FA, tenancy, roles, vouching, matching, API keys, webhooks, XML, HATEOAS…
 ```
+Live check against the deployed API: `python live_check.py` (15 checks).
 GitHub Actions runs the tests and the frontend build on every push ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 
 ### Enable real Google sign-in
