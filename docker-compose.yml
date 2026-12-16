@@ -1,0 +1,29 @@
+# Local development: API + PostgreSQL.   docker compose up --build
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: nestwork
+      POSTGRES_PASSWORD: nestwork
+      POSTGRES_DB: nestwork
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nestwork"]
+      interval: 5s
+      retries: 10
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://nestwork:nestwork@db:5432/nestwork
+      SECRET_KEY: dev-secret-change-me
+      FRONTEND_URL: http://localhost:5173
+      ENABLE_DEV_LOGIN: "1"
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      PORT: "8000"
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+volumes:
+  pgdata:
