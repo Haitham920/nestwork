@@ -139,7 +139,7 @@ The tests cover sign-in and 2FA, tenant isolation, roles, vouching, mentor match
 backend/     Flask API: models/, schemas/, resources/, services/, migrations/, tests/
 frontend/    React web app
 docs/        architecture, deployment guide, class diagram, OpenAPI spec, Insomnia collection,
-             report (LaTeX), presentation, Q&A brief, planning log
+             report (LaTeX), presentation, planning log
 ```
 
 The first commit (tag `classroom-baseline`) is the unchanged classroom code, so `git diff classroom-baseline` shows everything built on top of it.
@@ -153,7 +153,6 @@ The first commit (tag `classroom-baseline`) is the unchanged classroom code, so 
 | [class-diagram.png](docs/class-diagram.png) · [login-sequence.png](docs/login-sequence.png) | Data model and sign-in flow |
 | [openapi.json](docs/openapi.json) | OpenAPI specification |
 | [report/](docs/report) | Project report (LaTeX) |
-| [QA_BRIEF.md](docs/QA_BRIEF.md) | How it works, with likely questions and answers |
 
 <details>
 <summary><b>Verifying a webhook (receiver side)</b></summary>
